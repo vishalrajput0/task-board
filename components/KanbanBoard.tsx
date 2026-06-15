@@ -17,6 +17,34 @@ export function KanbanBoard() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [draggedTaskId, setDraggedTaskId] = useState<string | null>(null);
+  const [dragOverColumn, setDragOverColumn] = useState<TaskStatus | null>(null);
+
+  const handleDragStart = (taskId: string) => {
+    setDraggedTaskId(taskId);
+  };
+
+  const handleDragEnd = () => {
+    setDraggedTaskId(null);
+    setDragOverColumn(null);
+  };
+
+  const handleDragOver = (e: React.DragEvent, status: TaskStatus) => {
+    e.preventDefault();
+    if (dragOverColumn !== status) {
+      setDragOverColumn(status);
+    }
+  };
+
+  const handleDrop = async (e: React.DragEvent, status: TaskStatus) => {
+    e.preventDefault();
+    const taskId = e.dataTransfer.getData('text/plain') || draggedTaskId;
+    if (taskId) {
+      await handleMoveTask(taskId, status);
+    }
+    setDraggedTaskId(null);
+    setDragOverColumn(null);
+  };
 
   useEffect(() => {
     fetchTasks();
@@ -107,9 +135,15 @@ export function KanbanBoard() {
         </button>
       </header>
 
-      <div className="kanban-grid">
+      <div className={`kanban-grid ${draggedTaskId ? 'board-dragging' : ''}`}>
         {COLUMNS.map(column => (
-          <div key={column.id} className="kanban-column" data-status={column.id}>
+          <div 
+            key={column.id} 
+            className={`kanban-column ${dragOverColumn === column.id ? 'drag-over' : ''}`} 
+            data-status={column.id}
+            onDragOver={(e) => handleDragOver(e, column.id)}
+            onDrop={(e) => handleDrop(e, column.id)}
+          >
             <div className="column-header">
               <h2>{column.title}</h2>
               <span className="task-count">{getTasksByStatus(column.id).length}</span>
@@ -122,6 +156,8 @@ export function KanbanBoard() {
                   task={task} 
                   onMove={handleMoveTask}
                   onDelete={handleDeleteTask}
+                  onDragStart={handleDragStart}
+                  onDragEnd={handleDragEnd}
                 />
               ))}
               

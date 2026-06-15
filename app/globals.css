@@ -295,7 +295,7 @@ body {
   background: var(--color-canvas);
   border-radius: var(--radius-md);
   padding: var(--space-md);
-  cursor: default;
+  cursor: pointer;
   transition: box-shadow 0.2s ease, transform 0.15s ease;
   box-shadow: var(--shadow-level-2);
   position: relative;
@@ -541,6 +541,52 @@ body {
 
 .kanban-column[data-status="done"] .column-header {
   border-top: 2px solid var(--gradient-ship-end);
+}
+
+/* ─── Drag and Drop ─── */
+.task-card {
+  user-select: none;
+  cursor: pointer;
+}
+
+.task-card:active {
+  cursor: grabbing, move;
+}
+
+.task-card.is-dragging {
+  opacity: 0.3;
+  outline: 1px dashed var(--color-hairline-strong);
+  box-shadow: none;
+  transform: scale(0.98);
+}
+
+/* Column drag-over highlights matching the status colors */
+.kanban-column {
+  transition: box-shadow 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+}
+
+.kanban-column.drag-over {
+  box-shadow: var(--shadow-level-5);
+  transform: translateY(-2px);
+}
+
+.kanban-column[data-status="todo"].drag-over {
+  background-color: rgba(0, 124, 240, 0.03);
+  border-color: rgba(0, 124, 240, 0.3);
+}
+
+.kanban-column[data-status="in-progress"].drag-over {
+  background-color: rgba(121, 40, 202, 0.03);
+  border-color: rgba(121, 40, 202, 0.3);
+}
+
+.kanban-column[data-status="done"].drag-over {
+  background-color: rgba(255, 77, 77, 0.03);
+  border-color: rgba(255, 77, 77, 0.3);
+}
+
+.kanban-column.drag-over .column-content {
+  background-color: transparent;
 }
 
 /* ─── Responsive ─── */
